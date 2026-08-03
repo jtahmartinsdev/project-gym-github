@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GYMPAGE — Redefina Seus Limites</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="https://unpkg.com/lenis@1.1.9/dist/lenis.css">
+
+  <style>
+    /* ==========================================================================
+       1. VARIÁVEIS, RESET & BASE
+       ========================================================================== */
+    :root {
+      --bg-light: #F2F2F4;
+      --bg-card: #E4E4E8;
+      --text-dark: #0F0F11;
+      --text-muted: #62626A;
+      --accent-neon: #D4FF00;
+      --bg-dark: #0A0A0C;
+      --text-light: #FFFFFF;
+      --radius-lg: 28px;
+      --radius-pill: 999px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      cursor: none !important; /* Cursor nativo desativado */
+    }
+
+    html { scroll-behavior: initial; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-light);
+      color: var(--text-dark);
+      line-height: 1.4;
+      overflow-x: hidden;
+      transition: background-color 0.6s ease;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .noise-overlay {
+      position: fixed;
+      inset: 0;
+      width: 100vw; height: 100vh;
+      opacity: 0.03;
+      pointer-events: none;
+      z-index: 9990;
+      background: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+
+    .scroll-progress-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 3px;
+      background: var(--accent-neon);
+      width: 0%;
+      z-index: 10000;
+      box-shadow: 0 0 12px var(--accent-neon);
+    }
+
+    /* ==========================================================================
+       2. CURSOR PERSONALIZADO COM TOOLTIP DINÂMICO
+       ========================================================================== */
+    .custom-cursor {
+      position: fixed;
+      top: 0; left: 0;
+      width: 10px; height: 10px;
+      background-color: var(--accent-neon);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      mix-blend-mode: difference;
+      will-change: transform, width, height;
+      transition: width 0.25s, height 0.25s, background-color 0.25s;
+    }
+
+    .cursor-follower {
+      position: fixed;
+      top: 0; left: 0;
+      width: 44px; height: 44px;
+      border: 1px solid rgba(15, 15, 17, 0.35);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: var(--text-dark);
+      will-change: transform, width, height, border-color;
+      transition: border-color 0.3s, background-color 0.3s, width 0.3s, height 0.3s;
+    }
+
+    .cursor-follower .cursor-text {
+      display: none;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    body.dark-active .cursor-follower {
+      border-color: rgba(212, 255, 0, 0.6);
+      color: var(--accent-neon);
+    }
+
+    .cursor-hover .custom-cursor {
+      width: 18px; height: 18px;
+      background-color: var(--accent-neon);
+    }
+
+    .cursor-hover .cursor-follower {
+      width: 65px; height: 65px;
+      border-color: var(--accent-neon);
+      background: rgba(212, 255, 0, 0.12);
+      backdrop-filter: blur(2px);
+    }
+
+    .cursor-drag .cursor-follower {
+      width: 80px; height: 80px;
+      background: var(--accent-neon);
+      border-color: var(--accent-neon);
+      color: var(--text-dark);
+    }
+
+    .cursor-drag .cursor-follower .cursor-text {
+      display: block;
+      opacity: 1;
+    }
+
+    /* ==========================================================================
+       3. HEADER & MAGNÉTICOS
+       ========================================================================== */
+    header {
+      padding: 24px 0;
+      position: fixed;
+      width: 100%;
+      top: 0; left: 0;
+      background-color: rgba(242, 242, 244, 0.7);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      z-index: 1000;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+      transition: padding 0.3s, background-color 0.3s;
+    }
+
+    header.scrolled {
+      padding: 14px 0;
+      background-color: rgba(242, 242, 244, 0.9);
+    }
+
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .live-dot {
+      width: 8px; height: 8px;
+      background-color: var(--accent-neon);
+      border-radius: 50%;
+      box-shadow: 0 0 10px var(--accent-neon);
+      animation: pulseGlow 2s infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.3); }
+    }
+
+    .logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.2rem;
+      letter-spacing: 2px;
+      color: var(--text-dark);
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 36px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-decoration: none;
+      position: relative;
+      padding: 6px 0;
+      transition: color 0.3s;
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 50%;
+      width: 0%; height: 2px;
+      background-color: var(--text-dark);
+      transform: translateX(-50%);
+      transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .nav-links a:hover { color: var(--text-dark); }
+    .nav-links a:hover::after { width: 100%; }
+
+    .magnetic-wrap {
+      display: inline-block;
+      position: relative;
+    }
+
+    .btn-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 38px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--text-dark);
+      background-color: transparent;
+      color: var(--text-dark);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      position: relative;
+      overflow: hidden;
+      z-index: 1;
+      will-change: transform;
+      transition: color 0.4s, border-color 0.4s, box-shadow 0.4s;
+    }
+
+    .btn-pill::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 0%; height: 100%;
+      background-color: var(--text-dark);
+      z-index: -1;
+      transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      border-radius: var(--radius-pill);
+    }
+
+    .btn-pill:hover::before { width: 100%; }
+    .btn-pill:hover {
+      color: var(--text-light);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+    }
+
+    .btn-pill.btn-dark {
+      background-color: var(--text-dark);
+      color: var(--text-light);
+    }
+
+    .btn-pill.btn-dark::before { background-color: var(--accent-neon); }
+    .btn-pill.btn-dark:hover {
+      color: var(--text-dark);
+      border-color: var(--accent-neon);
+      box-shadow: 0 12px 35px rgba(212, 255, 0, 0.35);
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    .title-display {
+      font-family: 'Bebas Neue', sans-serif;
+      text-transform: uppercase;
+      line-height: 0.88;
+      letter-spacing: -0.5px;
+    }
+
+    /* ==========================================================================
+       4. HERO SECTION
+       ========================================================================== */
+    .hero {
+      text-align: center;
+      padding: 160px 0 60px;
+    }
+
+    .hero-subtitle {
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+      color: var(--text-muted);
+    }
+
+    .hero-title {
+      font-size: clamp(4.5rem, 12vw, 10.5rem);
+      margin-bottom: 36px;
+      display: flex;
+      justify-content: center;
+      gap: 0.25em;
+      flex-wrap: wrap;
+    }
+
+    .hero-title-mask {
+      display: inline-block;
+      overflow: hidden;
+      vertical-align: bottom;
+    }
+
+    .hero-title-mask .word {
+      display: inline-block;
+      will-change: transform;
+    }
+
+    .hero-banner {
+      position: relative;
+      height: 72vh;
+      min-height: 500px;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.12);
+    }
+
+    .hero-banner img {
+      width: 100%;
+      height: 125%;
+      object-fit: cover;
+      filter: brightness(0.85);
+      will-change: transform;
+    }
+
+    .hero-overlay-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-light);
+      font-size: clamp(3rem, 8vw, 7.5rem);
+      pointer-events: none;
+      text-shadow: 0 15px 40px rgba(0,0,0,0.6);
+      z-index: 2;
+    }
+
+    /* ==========================================================================
+       5. STATS SECTION
+       ========================================================================== */
+    .stats-section {
+      padding: 90px 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 40px;
+      border-bottom: 1px solid rgba(0,0,0,0.08);
+      margin-bottom: 90px;
+    }
+
+    .stat-card {
+      text-align: center;
+      padding: 20px;
+      border-radius: 20px;
+      transition: transform 0.3s, background-color 0.3s;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-8px);
+      background: var(--bg-card);
+    }
+
+    .stat-number {
+      font-size: clamp(3.8rem, 6.5vw, 5.5rem);
+      font-family: 'Bebas Neue', sans-serif;
+      color: var(--text-dark);
+      line-height: 1;
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-top: 8px;
+    }
+
+    /* ==========================================================================
+       6. MANIFESTO (SCRUB)
+       ========================================================================== */
+    .scrub-section {
+      height: 100vh;
+      width: 100%;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border-radius: var(--radius-lg);
+    }
+
+    .scrub-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%; height: 100%;
+      z-index: 1;
+    }
+
+    .scrub-bg img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      filter: brightness(0.28);
+      transform: scale(1.3);
+      will-change: transform;
+    }
+
+    .scrub-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 0 24px;
+      max-width: 1150px;
+    }
+
+    .scrub-word {
+      display: inline-block;
+      font-size: clamp(2.5rem, 5.8vw, 5.2rem);
+      color: rgba(255, 255, 255, 0.15);
+      margin: 0 6px;
+      will-change: color, text-shadow;
+    }
+
+    /* ==========================================================================
+       7. GALERIA HORIZONTAL (SEM SKEW / COM PARALLAX INTERNO)
+       ========================================================================== */
+    .horizontal-wrapper {
+      position: relative;
+      background-color: var(--bg-dark);
+      color: var(--text-light);
+      border-radius: var(--radius-lg);
+      margin: 120px 0;
+      overflow: hidden;
+    }
+
+    .horizontal-header-sticky {
+      padding: 60px 50px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: relative;
+      z-index: 10;
+      background: linear-gradient(to bottom, var(--bg-dark) 70%, transparent);
+    }
+
+    .horizontal-container {
+      display: flex;
+      width: 320%;
+      height: 65vh;
+      align-items: center;
+      padding: 0 50px;
+      will-change: transform;
+    }
+
+    .horizontal-card {
+      width: 60vw;
+      max-width: 720px;
+      height: 80%;
+      margin-right: 50px;
+      border-radius: var(--radius-lg);
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      align-items: flex-end;
+      padding: 44px;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.7);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: border-color 0.4s;
+    }
+
+    .horizontal-card:hover {
+      border-color: rgba(212, 255, 0, 0.5);
+    }
+
+    .horizontal-card-img-wrap {
+      position: absolute;
+      inset: 0;
+      width: 100%; height: 100%;
+      overflow: hidden;
+    }
+
+    .horizontal-card img {
+      width: 130%; height: 100%;
+      object-fit: cover;
+      filter: brightness(0.65);
+      pointer-events: none;
+      will-change: transform;
+    }
+
+    .horizontal-card-info {
+      position: relative;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .horizontal-card-title {
+      font-size: clamp(2.8rem, 5vw, 4.2rem);
+      color: var(--text-light);
+    }
+
+    .horizontal-card-tag {
+      background: var(--accent-neon);
+      color: var(--text-dark);
+      padding: 6px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      display: inline-block;
+      margin-bottom: 14px;
+      letter-spacing: 1px;
+    }
+
+    /* ==========================================================================
+       8. NOVA MACRO GSAP 1: GALERIA DE INSTALAÇÕES (HOVER TRAIL)
+       ========================================================================== */
+    .facilities-section {
+      padding: 100px 0;
+      position: relative;
+    }
+
+    .facility-list {
+      margin-top: 40px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .facility-item {
+      padding: 30px 20px;
+      border-bottom: 1px solid rgba(0,0,0,0.12);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), padding-left 0.3s;
+    }
+
+    .facility-item:hover {
+      padding-left: 30px;
+      background: rgba(0,0,0,0.02);
+    }
+
+    .facility-title {
+      font-size: clamp(2rem, 4vw, 3.2rem);
+    }
+
+    .facility-type {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    /* Floating Image Preview Trail */
+    .facility-preview-float {
+      position: fixed;
+      top: 0; left: 0;
+      width: 320px; height: 220px;
+      border-radius: 16px;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 900;
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.8);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+      will-change: transform, opacity;
+    }
+
+    .facility-preview-float img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+    }
+
+    /* ==========================================================================
+       9. NOVA MACRO GSAP 2: QUADRO DE TREINOS COM FILTRO LAYOUT MORPH
+       ========================================================================== */
+    .schedule-section {
+      padding: 80px 0;
+    }
+
+    .filter-tabs {
+      display: flex;
+      gap: 16px;
+      margin: 40px 0 50px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      padding: 12px 28px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(0,0,0,0.15);
+      background: transparent;
+      font-weight: 700;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      transition: all 0.3s;
+    }
+
+    .filter-btn.active, .filter-btn:hover {
+      background: var(--text-dark);
+      color: var(--text-light);
+      border-color: var(--text-dark);
+    }
+
+    .workout-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 24px;
+    }
+
+    .workout-card {
+      background: var(--bg-card);
+      border-radius: 20px;
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 220px;
+      border: 1px solid rgba(0,0,0,0.05);
+      will-change: transform, opacity;
+    }
+
+    .workout-card h4 {
+      font-size: 1.8rem;
+    }
+
+    .workout-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       10. ACORDEÃO (O CLUBE)
+       ========================================================================== */
+    .club { padding: 90px 0; }
+
+    .membership-list {
+      margin-top: 40px;
+      border-top: 1px solid rgba(0, 0, 0, 0.12);
+    }
+
+    .membership-item {
+      border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+    }
+
+    .membership-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 38px 0;
+      user-select: none;
+    }
+
+    .membership-name {
+      font-size: clamp(3rem, 6.5vw, 5.2rem);
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), color 0.3s;
+    }
+
+    .membership-header:hover .membership-name {
+      color: var(--text-muted);
+      transform: translateX(16px);
+    }
+
+    .membership-plus {
+      font-size: 2.8rem;
+      font-weight: 300;
+      will-change: transform;
+      transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .membership-details {
+      height: 0;
+      overflow: hidden;
+      opacity: 0;
+      will-change: height, opacity;
+    }
+
+    .membership-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: var(--bg-card);
+      padding: 32px 40px;
+      border-radius: 22px;
+      margin-bottom: 36px;
+    }
+
+    .membership-content p {
+      max-width: 600px;
+      font-size: 1.05rem;
+      color: #333338;
+    }
+
+    /* ==========================================================================
+       11. EXPANSÃO DE SEÇÃO & MARQUEE
+       ========================================================================== */
+    .dark-section-wrapper { padding: 60px 0; }
+
+    .dark-section {
+      background-color: var(--bg-dark);
+      color: var(--text-light);
+      border-radius: var(--radius-lg);
+      padding: 130px 40px 70px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      transform: scale(0.92);
+      transform-origin: center center;
+      will-change: transform, border-radius;
+    }
+
+    .dark-title {
+      font-size: clamp(3.8rem, 11vw, 8.5rem);
+      margin-bottom: 24px;
+    }
+
+    .dark-desc {
+      max-width: 620px;
+      margin: 0 auto 44px;
+      color: #A0A0A8;
+      font-size: 1.05rem;
+    }
+
+    .marquee-container {
+      margin-top: 90px;
+      padding-top: 40px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      white-space: nowrap;
+      display: flex;
+    }
+
+    .marquee-track {
+      display: flex;
+      gap: 24px;
+      will-change: transform;
+    }
+
+    .ticker-pill {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 14px 32px;
+      border-radius: var(--radius-pill);
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      color: #D0D0D8;
+      display: inline-block;
+    }
+
+    /* Floating Back To Top Progress Button */
+    .back-to-top {
+      position: fixed;
+      bottom: 30px; right: 30px;
+      width: 56px; height: 56px;
+      border-radius: 50%;
+      background: var(--text-dark);
+      color: var(--text-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.3s, transform 0.3s;
+    }
+
+    .back-to-top.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .horizontal-card { width: 82vw; padding: 28px; }
+      .horizontal-container { padding: 0 20px; }
+      .dark-section { padding: 90px 20px 40px; }
+      .membership-content { flex-direction: column; gap: 20px; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="noise-overlay"></div>
+  <div class="scroll-progress-bar"></div>
+  <div class="custom-cursor"></div>
+  <div class="cursor-follower"><span class="cursor-text">VER</span></div>
+
+  <div class="back-to-top magnetic-wrap">
+    <button class="btn-pill" style="border:none; padding:0; width:100%; height:100%; color:inherit;">↑</button>
+  </div>
+
+  <div class="facility-preview-float">
+    <img src="" alt="Instalação GymPage">
+  </div>
+
+  <header id="header">
+    <div class="container">
+      <nav>
+        <div class="logo-wrap">
+          <div class="live-dot"></div>
+          <a href="#" class="logo">GYMPAGE</a>
+        </div>
+        <ul class="nav-links">
+          <li><a href="#sobre">Sobre</a></li>
+          <li><a href="#instalacoes">Espaços</a></li>
+          <li><a href="#treinos">Treinos</a></li>
+          <li><a href="#clube">Planos</a></li>
+        </ul>
+        <div class="magnetic-wrap">
+          <button class="btn-pill btn-dark">MATRICULE-SE</button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    
+    <section class="hero">
+      <p class="hero-subtitle">ALCANCE SEUS OBJETIVOS DE FITNESS</p>
+      <h1 class="hero-title title-display">
+        <span class="hero-title-mask"><span class="word">ENCONTRE</span></span>
+        <span class="hero-title-mask"><span class="word">SUA</span></span>
+        <span class="hero-title-mask"><span class="word">FORÇA</span></span>
+      </h1>
+      
+      <div class="hero-banner">
+        <img src="https://images.unsplash.com/photo-1517838277536-f5f99be501cd?q=80&w=1600&auto=format&fit=crop" alt="Atleta GymPage">
+        <div class="hero-overlay-text title-display">INTERIOR E EXTERIOR.</div>
+      </div>
+    </section>
+
+    <section class="stats-section">
+      <div class="stat-card">
+        <div class="stat-number" data-target="15" data-suffix="+">0</div>
+        <div class="stat-label">Modalidades</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" data-target="12000" data-suffix="+">0</div>
+        <div class="stat-label">Alunos Ativos</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" data-target="99" data-suffix="%">0</div>
+        <div class="stat-label">Satisfação</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" data-target="24" data-suffix="/7">0</div>
+        <div class="stat-label">Acesso Total</div>
+      </div>
+    </section>
+
+    <section id="sobre" class="scrub-section">
+      <div class="scrub-bg">
+        <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=1600&auto=format&fit=crop" alt="Background Gym">
+      </div>
+      <div class="scrub-content">
+        <h2 class="title-display">
+          <span class="scrub-word">O</span>
+          <span class="scrub-word">NOSSO</span>
+          <span class="scrub-word">OBJETIVO</span>
+          <span class="scrub-word">É</span>
+          <span class="scrub-word">SUPERAR</span>
+          <span class="scrub-word">TODOS</span>
+          <span class="scrub-word">OS</span>
+          <span class="scrub-word">SEUS</span>
+          <span class="scrub-word">LIMITES</span>
+          <span class="scrub-word">DIARIAMENTE.</span>
+        </h2>
+      </div>
+    </section>
+
+    <section id="instalacoes" class="facilities-section">
+      <h2 class="title-display" style="font-size: clamp(2.8rem, 6vw, 4.8rem);">NOSSOS ESPAÇOS</h2>
+      <div class="facility-list">
+        <div class="facility-item" data-img="https://images.unsplash.com/photo-1540497077202-7c8a3999166f?q=80&w=800&auto=format&fit=crop">
+          <h3 class="facility-title title-display">ARENA HEAVY WEIGHTS</h3>
+          <span class="facility-type">Musculação de Elite</span>
+        </div>
+        <div class="facility-item" data-img="https://images.unsplash.com/photo-1518611012118-696072aa579a?q=80&w=800&auto=format&fit=crop">
+          <h3 class="facility-title title-display">ESTÚDIO CARDIO HI-TECH</h3>
+          <span class="facility-type">Performance & Endurance</span>
+        </div>
+        <div class="facility-item" data-img="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?q=80&w=800&auto=format&fit=crop">
+          <h3 class="facility-title title-display">PISTA FUNCTIONAL CROSS</h3>
+          <span class="facility-type">Agilidade & Agilidade</span>
+        </div>
+        <div class="facility-item" data-img="https://images.unsplash.com/photo-1506126613408-eca07ce68773?q=80&w=800&auto=format&fit=crop">
+          <h3 class="facility-title title-display">RECOVERY & SPA LOUNGE</h3>
+          <span class="facility-type">Crioterapia & Sauna</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="treinos" class="horizontal-wrapper">
+      <div class="horizontal-header-sticky">
+        <h2 class="title-display" style="font-size: clamp(2.5rem, 5vw, 4rem);">MODALIDADES</h2>
+        <span style="color: var(--accent-neon); font-weight: 700; font-size: 0.85rem; letter-spacing: 1.5px;">DESLIZE PARA EXPLORAR ➔</span>
+      </div>
+
+      <div class="horizontal-container">
+        <div class="horizontal-card">
+          <div class="horizontal-card-img-wrap">
+            <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?q=80&w=1200&auto=format&fit=crop" alt="Personal Training">
+          </div>
+          <div class="horizontal-card-info">
+            <span class="horizontal-card-tag">Exclusivo</span>
+            <h3 class="horizontal-card-title title-display">PERSONAL TRAINING</h3>
+          </div>
+        </div>
+
+        <div class="horizontal-card">
+          <div class="horizontal-card-img-wrap">
+            <img src="https://images.unsplash.com/photo-1518611012118-696072aa579a?q=80&w=1200&auto=format&fit=crop" alt="Aulas em Grupo">
+          </div>
+          <div class="horizontal-card-info">
+            <span class="horizontal-card-tag">Coletivo</span>
+            <h3 class="horizontal-card-title title-display">AULAS EM GRUPO</h3>
+          </div>
+        </div>
+
+        <div class="horizontal-card">
+          <div class="horizontal-card-img-wrap">
+            <img src="https://images.unsplash.com/photo-1540497077202-7c8a3999166f?q=80&w=1200&auto=format&fit=crop" alt="Treino Funcional">
+          </div>
+          <div class="horizontal-card-info">
+            <span class="horizontal-card-tag">Alta Intensidade</span>
+            <h3 class="horizontal-card-title title-display">TREINO FUNCIONAL</h3>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="schedule-section">
+      <h2 class="title-display" style="font-size: clamp(2.8rem, 6vw, 4.8rem);">GRADE DE TREINOS</h2>
+      <div class="filter-tabs">
+        <button class="filter-btn active" data-filter="all">TODOS</button>
+        <button class="filter-btn" data-filter="forca">FORÇA</button>
+        <button class="filter-btn" data-filter="cardio">CARDIO</button>
+        <button class="filter-btn" data-filter="recovery">RECOVERY</button>
+      </div>
+
+      <div class="workout-grid">
+        <div class="workout-card" data-category="forca">
+          <span class="horizontal-card-tag" style="align-self: flex-start;">FORÇA</span>
+          <h4 class="title-display">POWERLIFTING</h4>
+          <div class="workout-meta"><span>60 MIN</span><span>NÍVEL AVANÇADO</span></div>
+        </div>
+
+        <div class="workout-card" data-category="cardio">
+          <span class="horizontal-card-tag" style="align-self: flex-start;">CARDIO</span>
+          <h4 class="title-display">HIIT BURN</h4>
+          <div class="workout-meta"><span>45 MIN</span><span>TODOS OS NÍVEIS</span></div>
+        </div>
+
+        <div class="workout-card" data-category="recovery">
+          <span class="horizontal-card-tag" style="align-self: flex-start;">RECOVERY</span>
+          <h4 class="title-display">YOGA & MOBILIDADE</h4>
+          <div class="workout-meta"><span>50 MIN</span><span>TODOS OS NÍVEIS</span></div>
+        </div>
+
+        <div class="workout-card" data-category="forca">
+          <span class="horizontal-card-tag" style="align-self: flex-start;">FORÇA</span>
+          <h4 class="title-display">HIPERTROFIA VIP</h4>
+          <div class="workout-meta"><span>75 MIN</span><span>INTERMEDIÁRIO</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="clube" class="club">
+      <h2 class="title-display" style="font-size: clamp(2.8rem, 6vw, 4.8rem);">O CLUBE</h2>
+
+      <div class="membership-list">
+        <div class="membership-item">
+          <div class="membership-header">
+            <h3 class="membership-name title-display">BASIC</h3>
+            <span class="membership-plus">+</span>
+          </div>
+          <div class="membership-details">
+            <div class="membership-content">
+              <p>Acesso livre à área de musculação, cardio e vestiários em horário comercial.</p>
+              <div class="magnetic-wrap">
+                <button class="btn-pill">R$ 119/mês</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="membership-item">
+          <div class="membership-header">
+            <h3 class="membership-name title-display">PREMIUM</h3>
+            <span class="membership-plus">+</span>
+          </div>
+          <div class="membership-details">
+            <div class="membership-content">
+              <p>Acesso total 24/7 + Aulas coletivas, app exclusivo de treinos e área VIP.</p>
+              <div class="magnetic-wrap">
+                <button class="btn-pill">R$ 219/mês</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="membership-item">
+          <div class="membership-header">
+            <h3 class="membership-name title-display">ELITE</h3>
+            <span class="membership-plus">+</span>
+          </div>
+          <div class="membership-details">
+            <div class="membership-content">
+              <p>Acesso VIP ilimitado + Personal Trainer dedicado + Acompanhamento Nutricional semanal.</p>
+              <div class="magnetic-wrap">
+                <button class="btn-pill">R$ 389/mês</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="dark-section-wrapper">
+      <section id="contato" class="dark-section">
+        <h2 class="dark-title title-display">SEU CORPO É<br>SEU TEMPLO</h2>
+        <p class="dark-desc">
+          A GymPage oferece a estrutura perfeita para transformar seus treinos em estilo de vida.
+        </p>
+        <div class="magnetic-wrap">
+          <button class="btn-pill btn-dark">QUERO ME MATRICULAR</button>
+        </div>
+
+        <div class="marquee-container">
+          <div class="marquee-track">
+            <div class="ticker-pill">"ESTRUTURA FANTÁSTICA!"</div>
+            <div class="ticker-pill">"MELHOR EXPERIÊNCIA DA REGIÃO"</div>
+            <div class="ticker-pill">"RESULTADOS REAIS E RÁPIDOS"</div>
+            <div class="ticker-pill">"ATENDIMENTO IMPECÁVEL"</div>
+            <div class="ticker-pill">"EQUIPAMENTOS DE PONTA"</div>
+            <div class="ticker-pill">"ESTRUTURA FANTÁSTICA!"</div>
+            <div class="ticker-pill">"MELHOR EXPERIÊNCIA DA REGIÃO"</div>
+            <div class="ticker-pill">"RESULTADOS REAIS E RÁPIDOS"</div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+  </main>
+
+  <script src="https://unpkg.com/lenis@1.1.9/dist/lenis.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      gsap.registerPlugin(ScrollTrigger);
+
+      /* ==========================================================================
+         1. LENIS SMOOTH SCROLL + TICKER INTEGRATION
+         ========================================================================== */
+      const lenis = new Lenis({
+        duration: 1.2,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        smoothWheel: true,
+        touchMultiplier: 1.8,
+      });
+
+      let lastScrollY = 0;
+      let marqueeTween = null;
+
+      lenis.on('scroll', (e) => {
+        ScrollTrigger.update();
+        
+        // Progress Bar & Back to top
+        const progress = e.scroll / (document.documentElement.scrollHeight - window.innerHeight);
+        gsap.set('.scroll-progress-bar', { width: (progress * 100) + '%' });
+
+        const btt = document.querySelector('.back-to-top');
+        if (e.scroll > 400) btt.classList.add('visible');
+        else btt.classList.remove('visible');
+
+        // Header Shrink
+        const header = document.getElementById('header');
+        if (e.scroll > 80) header.classList.add('scrolled');
+        else header.classList.remove('scrolled');
+
+        // Marquee Reverse Scroll Direction
+        const scrollDirection = e.scroll > lastScrollY ? 1 : -1;
+        if (marqueeTween) gsap.to(marqueeTween, { timeScale: scrollDirection, duration: 0.5 });
+        lastScrollY = e.scroll;
+      });
+
+      gsap.ticker.add((time) => { lenis.raf(time * 1000); });
+      gsap.ticker.lagSmoothing(0);
+
+      // Back to Top Click
+      document.querySelector('.back-to-top').addEventListener('click', () => {
+        lenis.scrollTo(0);
+      });
+
+      /* ==========================================================================
+         2. CURSOR PERSONALIZADO COM TOOLTIP
+         ========================================================================== */
+      const cursor = document.querySelector('.custom-cursor');
+      const follower = document.querySelector('.cursor-follower');
+      let mouse = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+      let pos = { x: mouse.x, y: mouse.y };
+
+      window.addEventListener('mousemove', (e) => {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+      });
+
+      gsap.ticker.add(() => {
+        pos.x += (mouse.x - pos.x) * 0.15;
+        pos.y += (mouse.y - pos.y) * 0.15;
+        gsap.set(cursor, { x: mouse.x, y: mouse.y });
+        gsap.set(follower, { x: pos.x, y: pos.y });
+      });
+
+      const hoverTargets = document.querySelectorAll('a, button, .membership-header, .facility-item');
+      hoverTargets.forEach(el => {
+        el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
+        el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
+      });
+
+      const dragArea = document.querySelector('.horizontal-wrapper');
+      dragArea.addEventListener('mouseenter', () => document.body.classList.add('cursor-drag'));
+      dragArea.addEventListener('mouseleave', () => document.body.classList.remove('cursor-drag'));
+
+      /* ==========================================================================
+         3. BOTÕES MAGNÉTICOS
+         ========================================================================== */
+      document.querySelectorAll('.magnetic-wrap').forEach(wrap => {
+        const btn = wrap.querySelector('.btn-pill') || wrap;
+        const xTo = gsap.quickTo(btn, "x", { duration: 0.4, ease: "power3.out" });
+        const yTo = gsap.quickTo(btn, "y", { duration: 0.4, ease: "power3.out" });
+
+        wrap.addEventListener('mousemove', (e) => {
+          const rect = wrap.getBoundingClientRect();
+          const relX = e.clientX - (rect.left + rect.width / 2);
+          const relY = e.clientY - (rect.top + rect.height / 2);
+          xTo(relX * 0.35);
+          yTo(relY * 0.35);
+        });
+
+        wrap.addEventListener('mouseleave', () => { xTo(0); yTo(0); });
+      });
+
+      /* ==========================================================================
+         4. HERO ANIMATION
+         ========================================================================== */
+      const heroTl = gsap.timeline();
+
+      heroTl.from(".hero-subtitle", { y: 20, opacity: 0, duration: 0.8, ease: "power3.out" })
+            .from(".hero-title-mask .word", {
+              y: "110%", duration: 1.1, stagger: 0.1, ease: "power4.out"
+            }, "-=0.5")
+            .from(".hero-banner img", { scale: 1.25, duration: 1.4, ease: "power3.out" }, "-=1")
+            .from(".hero-banner", { scale: 0.9, opacity: 0, duration: 1.2, ease: "power3.out" }, "-=1.2");
+
+      gsap.to(".hero-banner img", {
+        yPercent: 20,
+        ease: "none",
+        scrollTrigger: {
+          trigger: ".hero",
+          start: "top top",
+          end: "bottom top",
+          scrub: true
+        }
+      });
+
+      /* ==========================================================================
+         5. CONTADORES ANIMADOS
+         ========================================================================== */
+      document.querySelectorAll('.stat-number').forEach(stat => {
+        const target = parseInt(stat.getAttribute('data-target'));
+        const suffix = stat.getAttribute('data-suffix') || '';
+
+        gsap.to({ val: 0 }, {
+          val: target,
+          duration: 2,
+          ease: "power2.out",
+          scrollTrigger: { trigger: stat, start: "top 85%", once: true },
+          onUpdate: function() {
+            stat.innerText = Math.floor(this.targets()[0].val).toLocaleString() + suffix;
+          }
+        });
+      });
+
+      /* ==========================================================================
+         6. MANIFESTO PINNED WITH TEXT SCRUB
+         ========================================================================== */
+      const scrubTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: ".scrub-section",
+          start: "top top",
+          end: "+=180%",
+          pin: true,
+          scrub: 1.2
+        }
+      });
+
+      scrubTl.to(".scrub-bg img", { scale: 1, ease: "none" }, 0);
+      document.querySelectorAll('.scrub-word').forEach((word, index) => {
+        scrubTl.to(word, {
+          color: "#D4FF00", opacity: 1,
+          textShadow: "0px 0px 30px rgba(212,255,0,0.85)",
+          ease: "none"
+        }, index * 0.08);
+      });
+
+      /* ==========================================================================
+         7. NOVA MACRO GSAP 1: HOVER PREVIEW TRAIL (INSTALAÇÕES)
+         ========================================================================== */
+      const previewFloat = document.querySelector('.facility-preview-float');
+      const previewImg = previewFloat.querySelector('img');
+      const xToFloat = gsap.quickTo(previewFloat, "x", { duration: 0.3, ease: "power3.out" });
+      const yToFloat = gsap.quickTo(previewFloat, "y", { duration: 0.3, ease: "power3.out" });
+
+      document.querySelectorAll('.facility-item').forEach(item => {
+        item.addEventListener('mouseenter', (e) => {
+          const imgUrl = item.getAttribute('data-img');
+          previewImg.src = imgUrl;
+          gsap.to(previewFloat, { opacity: 1, scale: 1, duration: 0.3 });
+        });
+
+        item.addEventListener('mousemove', (e) => {
+          xToFloat(e.clientX);
+          yToFloat(e.clientY);
+        });
+
+        item.addEventListener('mouseleave', () => {
+          gsap.to(previewFloat, { opacity: 0, scale: 0.8, duration: 0.3 });
+        });
+      });
+
+      /* ==========================================================================
+         8. GALERIA HORIZONTAL (PARALLAX INTERNO DE PROFUNDIDADE)
+         ========================================================================== */
+      const horizContainer = document.querySelector(".horizontal-container");
+      const cards = gsap.utils.toArray(".horizontal-card");
+
+      gsap.to(horizContainer, {
+        x: () => -(horizContainer.scrollWidth - window.innerWidth + 100),
+        ease: "none",
+        scrollTrigger: {
+          trigger: ".horizontal-wrapper",
+          start: "top top",
+          end: () => "+=" + horizContainer.scrollWidth,
+          pin: true,
+          scrub: 1,
+          invalidateOnRefresh: true
+        }
+      });
+
+      // Parallax de profundidade das imagens internas sem balanço ruim
+      cards.forEach(card => {
+        const img = card.querySelector('img');
+        gsap.fromTo(img, 
+          { xPercent: -12 },
+          {
+            xPercent: 12,
+            ease: "none",
+            scrollTrigger: {
+              trigger: ".horizontal-wrapper",
+              start: "top top",
+              end: () => "+=" + horizContainer.scrollWidth,
+              scrub: true
+            }
+          }
+        );
+      });
+
+      /* ==========================================================================
+         9. NOVA MACRO GSAP 2: FILTRO COM STAGGER MORPH
+         ========================================================================== */
+      const filterBtns = document.querySelectorAll('.filter-btn');
+      const workoutCards = document.querySelectorAll('.workout-card');
+
+      filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          filterBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+
+          const filter = btn.getAttribute('data-filter');
+
+          gsap.to(workoutCards, {
+            scale: 0.8,
+            opacity: 0,
+            duration: 0.25,
+            stagger: 0.04,
+            onComplete: () => {
+              workoutCards.forEach(card => {
+                const category = card.getAttribute('data-category');
+                if (filter === 'all' || category === filter) {
+                  card.style.display = 'flex';
+                } else {
+                  card.style.display = 'none';
+                }
+              });
+
+              gsap.to(workoutCards, {
+                scale: 1,
+                opacity: 1,
+                duration: 0.4,
+                stagger: 0.06,
+                ease: "power2.out"
+              });
+            }
+          });
+        });
+      });
+
+      /* ==========================================================================
+         10. ACORDEÃO DOS PLANOS
+         ========================================================================== */
+      const items = document.querySelectorAll('.membership-item');
+
+      items.forEach(item => {
+        const header = item.querySelector('.membership-header');
+        const details = item.querySelector('.membership-details');
+        const plus = item.querySelector('.membership-plus');
+
+        header.addEventListener('click', () => {
+          const isOpen = item.classList.contains('active');
+
+          items.forEach(i => {
+            i.classList.remove('active');
+            gsap.to(i.querySelector('.membership-details'), { height: 0, opacity: 0, duration: 0.4, ease: "power2.inOut" });
+            gsap.to(i.querySelector('.membership-plus'), { rotate: 0, duration: 0.4 });
+          });
+
+          if (!isOpen) {
+            item.classList.add('active');
+            gsap.to(plus, { rotate: 135, duration: 0.5, ease: "back.out(1.7)" });
+            gsap.to(details, {
+              height: "auto", opacity: 1, duration: 0.5, ease: "power2.out"
+            });
+          }
+        });
+      });
+
+      /* ==========================================================================
+         11. EXPANSÃO DE SEÇÃO ESCURA & MARQUEE LOOP
+         ========================================================================== */
+      gsap.to(".dark-section", {
+        scale: 1,
+        borderRadius: "0px",
+        scrollTrigger: {
+          trigger: ".dark-section-wrapper",
+          start: "top 85%",
+          end: "top 15%",
+          scrub: 1,
+          onEnter: () => document.body.classList.add('dark-active'),
+          onLeaveBack: () => document.body.classList.remove('dark-active')
+        }
+      });
+
+      // Continuous Marquee Tween
+      const marqueeTrack = document.querySelector('.marquee-track');
+      marqueeTween = gsap.to(marqueeTrack, {
+        xPercent: -50,
+        repeat: -1,
+        duration: 20,
+        ease: "none"
+      });
+    });
+  </script>
+</body>
+</html>
